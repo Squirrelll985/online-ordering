@@ -16,6 +16,20 @@
 
 ![顾客注册](docs/screenshots/register.jpg)
 
+### 更多运行界面
+
+**菜品管理**
+
+![菜品管理](docs/screenshots/admin-dishes.jpg)
+
+**新增菜品**
+
+![新增菜品](docs/screenshots/admin-dish-create.jpg)
+
+**订单后台**
+
+![订单后台](docs/screenshots/admin-orders.jpg)
+
 ## 本地运行
 
 ~~~powershell
