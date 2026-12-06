@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}登录 · 食光里{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-panel">
+    <div class="auth-head">
+      <a class="auth-brand" href="{{ url_for('public.index') }}">
+        <span class="brand-mark">{{ icon('bowl') }}</span>
+        <span class="brand-text">食光里<small>SHIGUANGLI</small></span>
+      </a>
+      <h1>欢迎回来</h1>
+      <p>登录后继续你的热气腾腾。</p>
+    </div>
+
+    <div class="role-tabs" role="tablist" aria-label="登录身份">
+      <a class="role-tab {{ 'active' if role != 'admin' }}" href="{{ url_for('auth.login', role='user', next=next_url) }}">{{ icon('user') }}普通用户</a>
+      <a class="role-tab {{ 'active' if role == 'admin' }}" href="{{ url_for('auth.login', role='admin', next=next_url) }}">{{ icon('chart') }}管理员</a>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.login') }}" class="auth-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="role" value="{{ role }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="field">
+        <label for="username">登录账号</label>
+        <div class="input-wrap">{{ icon('user') }}<input id="username" name="username" type="text" value="{{ username }}" placeholder="请输入用户名" autocomplete="username" required autofocus></div>
+      </div>
+      <div class="field">
+        <label for="password">登录密码</label>
+        <div class="input-wrap">{{ icon('eye') }}<input id="password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" required>
+          <button type="button" class="password-toggle" data-toggle-password="#password" aria-label="显示或隐藏密码">显示</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">登 录 {{ icon('arrow') }}</button>
+    </form>
+
+    <div class="demo-box">
+      <div class="demo-head"><span>演示账号</span><small>点击自动填入</small></div>
+      <div class="demo-grid">
+        <button type="button" class="demo-account" data-demo-user="zhangsan" data-demo-pass="123456">
+          <span class="avatar avatar-xs">张</span><span><strong>普通用户</strong><small>zhangsan / 123456</small></span>
+        </button>
+        <button type="button" class="demo-account" data-demo-user="admin" data-demo-pass="admin123">
+          <span class="avatar avatar-xs avatar-admin">管</span><span><strong>管理员</strong><small>admin / admin123</small></span>
+        </button>
+      </div>
+    </div>
+
+    <p class="auth-switch">还没有账号？<a href="{{ url_for('auth.register') }}">立即注册</a></p>
+  </div>
+
+  <aside class="auth-visual">
+    <div class="auth-visual-inner">
+      <span class="auth-kicker">今日食光</span>
+      <blockquote>“好好吃饭，是忙碌生活里最具体的浪漫。”</blockquote>
+      <p>从后厨到宿舍楼下，我们把每一份热乎都认真送达。</p>
+      <div class="auth-food-orbit">
+        <span class="orbit-emoji e1">🍖</span>
+        <span class="orbit-emoji e2">🍜</span>
+        <span class="orbit-emoji e3">🍚</span>
+        <span class="orbit-emoji e4">🥤</span>
+        <span class="orbit-center">🍲</span>
+      </div>
+      <div class="auth-visual-foot">
+        <span>{{ icon('clock') }} 10:00 — 22:00</span>
+        <span>{{ icon('pin') }} 校园内 30 分钟送达</span>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

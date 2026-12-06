@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, status_badge, empty_state, pagination with context %}
+{% block title %}我的订单 · 食光里{% endblock %}
+{% block body_class %}orders-page{% endblock %}
+{% block content %}
+<section class="page-hero compact">
+  <div class="container">
+    <nav class="breadcrumb"><a href="{{ url_for('public.index') }}">首页</a><span>/</span><span>我的订单</span></nav>
+    <div class="page-hero-row">
+      <div><span class="section-kicker">MY ORDERS</span><h1>我的订单</h1><p>每一单热气腾腾，都在这里留了记录。</p></div>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('public.menu') }}">去点餐 {{ icon('arrow') }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="container orders-section">
+  {% if orders['items'] %}
+    <div class="order-cards">
+      {% for order in orders['items'] %}
+      <article class="order-card">
+        <header class="order-card-head">
+          <div class="order-id">
+            <span class="order-no">{{ order.order_no }}</span>
+            <span class="order-time">{{ order.created_at|dt }} 下单</span>
+          </div>
+          {{ status_badge(order.status) }}
+        </header>
+        <div class="order-card-body">
+          <div class="order-thumbs">
+            {% for item in order['items'][:4] %}
+              <span class="thumb-emoji" title="{{ item.name }}">{{ item.emoji }}</span>
+            {% endfor %}
+            {% if order['items']|length > 4 %}<span class="thumb-more">+{{ order['items']|length - 4 }}</span>{% endif %}
+          </div>
+          <div class="order-dishes">
+            {% for item in order['items'][:3] %}
+              <span>{{ item.name }} × {{ item.qty }}</span>
+            {% endfor %}
+            {% if order['items']|length > 3 %}<span>等 {{ order['items']|length }} 种菜品</span>{% endif %}
+          </div>
+          <div class="order-amount"><small>共 {{ order.item_count }} 件</small><strong>¥{{ order.total|money }}</strong></div>
+        </div>
+        <footer class="order-card-foot">
+          <span class="order-delivery">{{ icon('pin') }} {{ order.delivery_type|delivery_label }}{% if order.remark %} · 备注：{{ order.remark }}{% endif %}</span>
+          <div class="order-actions">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('user.order_detail', order_id=order.id) }}">订单详情</a>
+            {% if order.status == 'pending' %}
+            <form method="post" action="{{ url_for('user.order_cancel', order_id=order.id) }}" data-confirm="确认取消这个订单吗？">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost btn-sm danger-text" type="submit">取消订单</button>
+            </form>
+            {% endif %}
+            {% if order.status in ['completed', 'cancelled'] %}
+            <form method="post" action="{{ url_for('user.order_delete', order_id=order.id) }}" data-confirm="删除后订单记录将无法恢复，确认删除吗？">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="icon-btn danger" type="submit" title="删除订单" aria-label="删除订单">{{ icon('trash') }}</button>
+            </form>
+            {% else %}
+            <span class="icon-btn disabled" title="进行中订单不可删除，完成后可删除记录">{{ icon('trash') }}</span>
+            {% endif %}
+          </div>
+        </footer>
+      </article>
+      {% endfor %}
+    </div>
+    {{ pagination(orders, 'user.orders') }}
+  {% else %}
+    {{ empty_state('还没有订单', '去菜单挑几道喜欢的菜，第一单的热气马上就来。', url_for('public.menu'), '去点餐') }}
+  {% endif %}
+</section>
+{% endblock %}

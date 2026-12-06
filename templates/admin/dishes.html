@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, pagination, empty_state with context %}
+{% block title %}菜品管理 · 食光里管理后台{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+{% block content %}
+<section class="admin-head">
+  <div class="container admin-head-inner">
+    <div><span class="section-kicker">MENU MANAGEMENT</span><h1>菜品管理</h1><p>维护菜品资料、价格与上架状态，按分类快速查询。</p></div>
+    <div class="admin-head-actions">
+      <span class="count-chip">{{ dishes.total }} 道菜品</span>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('admin.dish_new') }}">{{ icon('plus') }} 新增菜品</a>
+    </div>
+  </div>
+</section>
+
+<section class="container admin-body">
+  <div class="filter-card">
+    <form method="get" action="{{ url_for('admin.dishes') }}" class="filter-form">
+      <div class="search-field grow">{{ icon('search') }}<input type="search" name="q" value="{{ keyword }}" placeholder="搜索菜品名称或简介"></div>
+      <select name="category" class="select">
+        <option value="">全部分类</option>
+        {% for cat in categories %}<option value="{{ cat.id }}" {{ 'selected' if category == cat.id }}>{{ cat.name }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-dark btn-sm" type="submit">{{ icon('search') }} 查询</button>
+      {% if keyword or category %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin.dishes') }}">重置</a>{% endif %}
+    </form>
+  </div>
+
+  <div class="panel table-panel">
+    {% if dishes['items'] %}
+    <div class="table-wrap">
+      <table class="data-table dish-table">
+        <thead><tr><th>菜品</th><th>分类</th><th>价格</th><th>月售</th><th>状态</th><th>更新时间</th><th class="align-right">操作</th></tr></thead>
+        <tbody>
+          {% for dish in dishes['items'] %}
+          <tr>
+            <td><div class="table-dish"><span class="table-emoji">{{ dish.emoji }}</span><div><strong>{{ dish.name }}</strong><small>{{ dish.description or '暂无简介' }}</small></div></div></td>
+            <td><span class="category-chip" style="--cat-color: {{ category_map.get(dish.category, {}).get('color', '#C4552D') }}">{{ category_map.get(dish.category, {}).get('name', '未分类') }}</span></td>
+            <td><strong>¥{{ dish.price|money }}</strong></td>
+            <td>{{ dish.sales }} 份</td>
+            <td><span class="account-badge {{ 'badge-active' if dish.status == 'on_sale' else 'badge-disabled' }}">{{ '在售' if dish.status == 'on_sale' else '已下架' }}</span></td>
+            <td class="muted">{{ dish.updated_at|dt }}</td>
+            <td>
+              <div class="row-actions">
+                <a class="icon-btn" href="{{ url_for('admin.dish_edit', dish_id=dish.id) }}" title="编辑">{{ icon('edit') }}</a>
+                <form method="post" action="{{ url_for('admin.dish_toggle', dish_id=dish.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="icon-btn" type="submit" title="{{ '下架' if dish.status == 'on_sale' else '上架' }}">{{ icon('power') }}</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.dish_delete', dish_id=dish.id) }}" data-confirm="确认删除「{{ dish.name }}」吗？存在进行中订单时将无法删除。">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="icon-btn danger" type="submit" title="删除">{{ icon('trash') }}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ pagination(dishes, 'admin.dishes') }}
+    {% else %}
+      {{ empty_state('没有匹配的菜品', '更换筛选条件，或者新增一道菜品。', url_for('admin.dish_new'), '新增菜品') }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

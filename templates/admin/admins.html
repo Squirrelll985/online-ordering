@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}管理员账号 · 食光里管理后台{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+{% block content %}
+<section class="admin-head">
+  <div class="container admin-head-inner">
+    <div><span class="section-kicker">ADMIN ACCOUNTS</span><h1>管理员账号</h1><p>维护后台操作人员。当前登录账号不可删除，系统至少保留一名管理员。</p></div>
+    <div class="admin-head-actions"><a class="btn btn-primary btn-sm" href="{{ url_for('admin.admin_new') }}">{{ icon('plus') }} 新增管理员</a></div>
+  </div>
+</section>
+
+<section class="container admin-body">
+  <div class="panel table-panel">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>管理员</th><th>登录账号</th><th>联系电话</th><th>创建时间</th><th>最近更新</th><th class="align-right">操作</th></tr></thead>
+        <tbody>
+          {% for admin in admins %}
+          <tr>
+            <td><div class="table-user"><span class="avatar avatar-sm avatar-admin">{{ admin.name[:1] }}</span><div><strong>{{ admin.name }}</strong><small>{{ admin.id }}{% if admin.id == current_user.id %} · 当前登录{% endif %}</small></div></div></td>
+            <td><span class="mono">@{{ admin.username }}</span></td>
+            <td>{{ admin.phone }}</td>
+            <td class="muted">{{ admin.created_at|dt }}</td>
+            <td class="muted">{{ admin.updated_at|dt }}</td>
+            <td>
+              <div class="row-actions">
+                <a class="icon-btn" href="{{ url_for('admin.admin_edit', admin_id=admin.id) }}" title="编辑">{{ icon('edit') }}</a>
+                {% if admin.id != current_user.id %}
+                <form method="post" action="{{ url_for('admin.admin_delete', admin_id=admin.id) }}" data-confirm="确认删除管理员 {{ admin.name }} 吗？">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="icon-btn danger" type="submit" title="删除">{{ icon('trash') }}</button>
+                </form>
+                {% else %}
+                <span class="icon-btn disabled" title="不能删除当前账号">{{ icon('power') }}</span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="role-note">
+    <span>{{ icon('user') }}</span>
+    <div><strong>权限说明</strong><p>管理员可维护用户、菜品、订单与管理员账号，并可进入前台查看菜单；普通用户只能管理自己的购物车、订单和个人资料。角色权限在后端通过装饰器统一校验，不依赖前端隐藏按钮。</p></div>
+  </div>
+</section>
+{% endblock %}

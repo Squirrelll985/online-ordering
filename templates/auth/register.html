@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}注册 · 食光里{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+{% block content %}
+<div class="auth-shell register-shell">
+  <div class="auth-panel auth-panel-wide">
+    <div class="auth-head">
+      <a class="auth-brand" href="{{ url_for('public.index') }}">
+        <span class="brand-mark">{{ icon('bowl') }}</span>
+        <span class="brand-text">食光里<small>SHIGUANGLI</small></span>
+      </a>
+      <h1>创建你的食光账号</h1>
+      <p>注册后即可点餐、查看订单与管理个人资料。</p>
+    </div>
+
+    <form method="post" action="{{ url_for('auth.register') }}" class="auth-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid two">
+        <div class="field">
+          <label for="username">登录账号 <span class="req">*</span></label>
+          <div class="input-wrap">{{ icon('user') }}<input id="username" name="username" value="{{ form.get('username', '') }}" placeholder="3～20 位字母、数字或下划线" autocomplete="username" required></div>
+        </div>
+        <div class="field">
+          <label for="name">姓名 <span class="req">*</span></label>
+          <div class="input-wrap">{{ icon('user') }}<input id="name" name="name" value="{{ form.get('name', '') }}" placeholder="怎么称呼你" autocomplete="name" required></div>
+        </div>
+        <div class="field">
+          <label for="phone">手机号 <span class="req">*</span></label>
+          <div class="input-wrap">{{ icon('phone') }}<input id="phone" name="phone" value="{{ form.get('phone', '') }}" placeholder="用于配送联系" inputmode="tel" autocomplete="tel" required></div>
+        </div>
+        <div class="field">
+          <label for="email">邮箱 <small>选填</small></label>
+          <div class="input-wrap">{{ icon('menu') }}<input id="email" name="email" type="email" value="{{ form.get('email', '') }}" placeholder="name@example.com" autocomplete="email"></div>
+        </div>
+        <div class="field">
+          <label for="password">设置密码 <span class="req">*</span></label>
+          <div class="input-wrap">{{ icon('eye') }}<input id="password" name="password" type="password" placeholder="6～32 位" autocomplete="new-password" required>
+            <button type="button" class="password-toggle" data-toggle-password="#password">显示</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="confirm_password">确认密码 <span class="req">*</span></label>
+          <div class="input-wrap">{{ icon('eye') }}<input id="confirm_password" name="confirm_password" type="password" placeholder="再次输入密码" autocomplete="new-password" required></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="address">默认送餐地址 <small>选填，可在下单时修改</small></label>
+        <div class="input-wrap">{{ icon('pin') }}<input id="address" name="address" value="{{ form.get('address', '') }}" placeholder="例如：学生公寓 3 栋 502" autocomplete="street-address"></div>
+      </div>
+      <p class="form-note">注册即表示你同意仅将信息用于本次课程项目的订餐演示，不会对外共享。</p>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">注 册 {{ icon('arrow') }}</button>
+    </form>
+
+    <p class="auth-switch">已经有账号？<a href="{{ url_for('auth.login') }}">直接登录</a></p>
+  </div>
+
+  <aside class="auth-visual register-visual">
+    <div class="auth-visual-inner">
+      <span class="auth-kicker">为什么选择食光里</span>
+      <h2>一顿热饭，<br>不用等太久。</h2>
+      <ul class="auth-benefits">
+        <li><span>{{ icon('clock') }}</span><div><strong>按单现做</strong><small>接单后后厨才开始制作</small></div></li>
+        <li><span>{{ icon('pin') }}</span><div><strong>校园直达</strong><small>宿舍区 30 分钟内送达</small></div></li>
+        <li><span>{{ icon('wallet') }}</span><div><strong>价格透明</strong><small>满减与配送费清晰可见</small></div></li>
+        <li><span>{{ icon('star') }}</span><div><strong>口味可备注</strong><small>少辣、免香菜都能说</small></div></li>
+      </ul>
+      <div class="auth-quote">
+        <span class="quote-mark">“</span>
+        <p>把每一餐都当成今天的小小奖励。</p>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

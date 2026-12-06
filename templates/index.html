@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, dish_card with context %}
+{% block title %}食光里 · 把热气腾腾的日常送到你手边{% endblock %}
+{% block body_class %}home-page{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">{{ icon('spark') }} 校园里的热气腾腾</span>
+      <h1>把热气腾腾的日常，<br><em>送到你手边。</em></h1>
+      <p class="hero-lead">今日现做、按单出锅。从一份红烧肉到一杯柠檬气泡水，食光里把食堂的烟火气，装进每一次忙碌的午间与深夜。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('public.menu') }}">立即点餐 {{ icon('arrow') }}</a>
+        <a class="btn btn-outline btn-lg" href="#featured">看看今日推荐</a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-item"><strong>30<small>分钟</small></strong><span>校园内送达</span></div>
+        <div class="trust-item"><strong>{{ stats.dishes }}<small>道</small></strong><span>在售菜品</span></div>
+        <div class="trust-item"><strong>{{ stats.orders }}<small>单</small></strong><span>累计服务</span></div>
+      </div>
+    </div>
+
+    <div class="hero-art" aria-label="今日推荐菜品">
+      <div class="hero-ring ring-one"></div>
+      <div class="hero-ring ring-two"></div>
+      {% set star = featured[0] if featured else none %}
+      <div class="hero-dish-card">
+        <div class="hero-dish-top">
+          <span class="mini-label">今日主厨推荐</span>
+          <span class="mini-dot"></span>
+        </div>
+        <div class="hero-dish-visual">
+          <span class="hero-emoji">{{ star.emoji if star else '🍲' }}</span>
+          <span class="steam steam-a"></span>
+          <span class="steam steam-b"></span>
+        </div>
+        <div class="hero-dish-info">
+          <div>
+            <h2>{{ star.name if star else '招牌红烧肉' }}</h2>
+            <p>{{ star.description if star else '慢火收汁，肥而不腻' }}</p>
+          </div>
+          <div class="hero-price"><small>¥</small>{{ star.price|money if star else '38.00' }}</div>
+        </div>
+        <a class="hero-card-link" href="{{ url_for('public.menu') }}">加入今天的午餐 {{ icon('arrow') }}</a>
+      </div>
+      <div class="floating-note note-delivery">
+        <span class="note-icon">{{ icon('clock') }}</span>
+        <div><strong>热乎送达</strong><small>午间高峰 30 分钟内</small></div>
+      </div>
+      <div class="floating-note note-fresh">
+        <span class="note-icon">{{ icon('star') }}</span>
+        <div><strong>现点现做</strong><small>不使用预制料理包</small></div>
+      </div>
+      <span class="hero-stamp">今日<br>食光</span>
+    </div>
+  </div>
+</section>
+
+<section class="category-strip">
+  <div class="container">
+    <div class="strip-head">
+      <div>
+        <span class="section-kicker">按口味逛逛</span>
+        <h2>今天想吃点什么？</h2>
+      </div>
+      <a class="text-link" href="{{ url_for('public.menu') }}">全部菜单 {{ icon('arrow') }}</a>
+    </div>
+    <div class="category-grid">
+      {% for category in categories %}
+        <a class="category-card" href="{{ url_for('public.menu', category=category.id) }}" style="--cat-color: {{ category.color }}; --cat-soft: {{ category.color }}18;">
+          <span class="category-icon">{{ icon(category.icon if category.icon in ['flame','leaf','cup'] else 'bowl') }}</span>
+          <strong>{{ category.name }}</strong>
+          <small>看看今日出品</small>
+          <span class="category-arrow">{{ icon('arrow') }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="featured-section" id="featured">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">今日推荐</span>
+        <h2>卖得最好的，先替你尝过了</h2>
+        <p>每日根据销量与新鲜度挑选，闭眼点也不容易踩雷。</p>
+      </div>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('public.menu', sort='sales') }}">按销量排序</a>
+    </div>
+    <div class="dish-grid">
+      {% for dish in featured %}
+        {{ dish_card(dish, category_map.get(dish.category)) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="how-section" id="how-it-works">
+  <div class="container how-grid">
+    <div class="how-copy">
+      <span class="section-kicker">点餐指南</span>
+      <h2>三步，吃上热乎饭</h2>
+      <p>不用排队、不用等位。选好菜品，剩下的交给食光里。</p>
+      <a class="btn btn-primary" href="{{ url_for('public.menu') }}">开始点餐 {{ icon('arrow') }}</a>
+    </div>
+    <div class="steps">
+      <div class="step-card">
+        <span class="step-no">01</span>
+        <span class="step-icon">{{ icon('menu') }}</span>
+        <h3>挑选菜品</h3>
+        <p>按分类浏览，查看价格、口味与月售，喜欢就加入购物车。</p>
+      </div>
+      <div class="step-card">
+        <span class="step-no">02</span>
+        <span class="step-icon">{{ icon('cart') }}</span>
+        <h3>确认订单</h3>
+        <p>核对数量和配送方式，填写地址与口味备注，一键提交。</p>
+      </div>
+      <div class="step-card">
+        <span class="step-no">03</span>
+        <span class="step-icon">{{ icon('bowl') }}</span>
+        <h3>等待开饭</h3>
+        <p>商家接单后现做，订单状态实时更新，热乎饭准时到手边。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container cta-card">
+    <div>
+      <span class="section-kicker light">今天的胃，值得被认真对待</span>
+      <h2>现在下单，午间的热气正好。</h2>
+    </div>
+    <a class="btn btn-cream btn-lg" href="{{ url_for('public.menu') }}">去菜单看看 {{ icon('arrow') }}</a>
+  </div>
+</section>
+{% endblock %}

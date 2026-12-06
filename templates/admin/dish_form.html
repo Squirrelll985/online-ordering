@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}{{ '新增菜品' if mode == 'new' else '编辑菜品' }} · 食光里管理后台{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+{% block content %}
+<section class="admin-head">
+  <div class="container admin-head-inner">
+    <div>
+      <nav class="breadcrumb"><a href="{{ url_for('admin.dishes') }}">菜品管理</a><span>/</span><span>{{ '新增菜品' if mode == 'new' else '编辑菜品' }}</span></nav>
+      <h1>{{ '新增菜品' if mode == 'new' else '编辑菜品' }}</h1>
+      <p>{{ '填写菜品资料，保存后立即出现在前台菜单中。' if mode == 'new' else '修改菜品资料，保存后同步更新前台展示。' }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="container admin-body">
+  <div class="editor-layout">
+    <div class="form-card">
+      <div class="form-card-head"><span class="head-icon">{{ icon('dish') }}</span><div><h2>菜品资料</h2><p>带 * 的字段为必填项。</p></div></div>
+      <form method="post" class="dish-form" data-dish-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid two">
+          <div class="field">
+            <label for="name">菜品名称 <span class="req">*</span></label>
+            <input id="name" name="name" value="{{ form.get('name', '') }}" maxlength="30" placeholder="例如：招牌红烧肉" required data-preview-name>
+          </div>
+          <div class="field">
+            <label for="category">所属分类 <span class="req">*</span></label>
+            <select id="category" name="category" class="select" required>
+              <option value="">请选择分类</option>
+              {% for cat in categories %}<option value="{{ cat.id }}" {{ 'selected' if form.get('category') == cat.id }}>{{ cat.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="price">价格（元） <span class="req">*</span></label>
+            <input id="price" name="price" type="number" min="0.01" max="9999.99" step="0.01" value="{{ form.get('price', '') }}" placeholder="0.00" required>
+          </div>
+          <div class="field">
+            <label for="emoji">菜品图标 <small>使用一个食物 Emoji</small></label>
+            <input id="emoji" name="emoji" value="{{ form.get('emoji', '🍽️') }}" maxlength="4" list="emoji-list" data-preview-emoji>
+            <datalist id="emoji-list">
+              <option value="🍖"><option value="🍗"><option value="🐟"><option value="🌶️"><option value="🍅">
+              <option value="🍚"><option value="🍜"><option value="🍲"><option value="🥗"><option value="🍡">
+              <option value="🥭"><option value="🥤"><option value="🍰"><option value="🍤"><option value="🥟">
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="badge">角标文案 <small>选填，最多 6 字</small></label>
+            <input id="badge" name="badge" value="{{ form.get('badge', '') }}" maxlength="6" placeholder="例如：招牌 / 新品 / 低卡">
+          </div>
+          <div class="field">
+            <label for="status">上架状态</label>
+            <select id="status" name="status" class="select">
+              <option value="on_sale" {{ 'selected' if form.get('status', 'on_sale') == 'on_sale' }}>立即上架</option>
+              <option value="off_sale" {{ 'selected' if form.get('status') == 'off_sale' }}>暂不上架</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="description">菜品简介 <small>最多 100 字</small></label>
+          <textarea id="description" name="description" rows="3" maxlength="100" placeholder="描述口味、食材或制作方式" data-preview-desc>{{ form.get('description', '') }}</textarea>
+        </div>
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="{{ url_for('admin.dishes') }}">取消</a>
+          <button class="btn btn-primary" type="submit">{{ '保存并上架' if mode == 'new' else '保存修改' }}</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="editor-preview">
+      <span class="section-kicker">CARD PREVIEW</span>
+      <h2>前台卡片预览</h2>
+      <div class="dish-card preview-card">
+        <div class="dish-visual" style="--cat-color: #C4552D; --cat-soft: #C4552D1f;">
+          <span class="dish-emoji" data-preview-emoji-out>{{ form.get('emoji', '🍽️') }}</span>
+          <span class="dish-badge" data-preview-badge>{{ form.get('badge', '招牌') or '招牌' }}</span>
+          <span class="dish-cat">分类</span>
+        </div>
+        <div class="dish-body">
+          <div class="dish-title-row"><h3 data-preview-name-out>{{ form.get('name', '菜品名称') or '菜品名称' }}</h3><span class="dish-sales">月售 0</span></div>
+          <p class="dish-desc" data-preview-desc-out>{{ form.get('description', '菜品简介会显示在这里。') or '菜品简介会显示在这里。' }}</p>
+          <div class="dish-foot"><div class="price"><span>¥</span><b data-preview-price>{{ form.get('price', '0.00') or '0.00' }}</b></div><span class="add-btn">+</span></div>
+        </div>
+      </div>
+      <div class="preview-note">{{ icon('spark') }} 小提示：图标与角标能让菜品在列表中更醒目，但不要使用过多颜色。</div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

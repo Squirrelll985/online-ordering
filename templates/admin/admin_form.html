@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon with context %}
+{% block title %}{{ '新增管理员' if mode == 'new' else '编辑管理员' }} · 食光里管理后台{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+{% block content %}
+<section class="admin-head">
+  <div class="container admin-head-inner">
+    <div>
+      <nav class="breadcrumb"><a href="{{ url_for('admin.admins') }}">管理员账号</a><span>/</span><span>{{ '新增管理员' if mode == 'new' else '编辑管理员' }}</span></nav>
+      <h1>{{ '新增管理员' if mode == 'new' else '编辑管理员' }}</h1>
+      <p>{{ '创建新的后台操作账号，登录账号全局唯一。' if mode == 'new' else '修改资料；密码留空表示不修改。' }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="container admin-body narrow-body">
+  <div class="form-card">
+    <div class="form-card-head"><span class="head-icon">{{ icon('user') }}</span><div><h2>账号资料</h2><p>请妥善保管管理员账号与密码。</p></div></div>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid two">
+        <div class="field"><label for="name">姓名 <span class="req">*</span></label><input id="name" name="name" value="{{ form.get('name', '') }}" required></div>
+        <div class="field"><label for="phone">联系电话 <span class="req">*</span></label><input id="phone" name="phone" value="{{ form.get('phone', '') }}" inputmode="tel" required></div>
+        <div class="field"><label for="username">登录账号 <span class="req">*</span></label><input id="username" name="username" value="{{ form.get('username', '') }}" placeholder="3～20 位字母、数字或下划线" required></div>
+        <div class="field"><label for="password">登录密码 {% if mode == 'new' %}<span class="req">*</span>{% else %}<small>留空不修改</small>{% endif %}</label><input id="password" name="password" type="password" autocomplete="new-password" {{ 'required' if mode == 'new' }} placeholder="{{ '6～32 位' if mode == 'new' else '如需修改请输入新密码' }}"></div>
+        {% if mode == 'new' %}
+        <div class="field"><label for="confirm_password">确认密码 <span class="req">*</span></label><input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required></div>
+        {% else %}
+        <div class="field"><label for="confirm_password">确认新密码</label><input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" placeholder="修改密码时再次输入"></div>
+        {% endif %}
+      </div>
+      <div class="form-actions">
+        <a class="btn btn-ghost" href="{{ url_for('admin.admins') }}">取消</a>
+        <button class="btn btn-primary" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

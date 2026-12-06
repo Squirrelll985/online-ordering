@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, pagination, empty_state with context %}
+{% block title %}用户管理 · 食光里管理后台{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+{% block content %}
+<section class="admin-head">
+  <div class="container admin-head-inner">
+    <div><span class="section-kicker">USER MANAGEMENT</span><h1>用户管理</h1><p>查看注册用户，删除前请确认该用户没有进行中的订单。</p></div>
+    <div class="admin-head-actions"><span class="count-chip">共 {{ users.total }} 位用户</span></div>
+  </div>
+</section>
+
+<section class="container admin-body">
+  <div class="filter-card">
+    <form method="get" action="{{ url_for('admin.users') }}" class="filter-form">
+      <div class="search-field grow">{{ icon('search') }}<input type="search" name="q" value="{{ keyword }}" placeholder="搜索用户名、姓名或手机号"></div>
+      <button class="btn btn-dark btn-sm" type="submit">{{ icon('search') }} 查询</button>
+      {% if keyword %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin.users') }}">重置</a>{% endif %}
+    </form>
+  </div>
+
+  <div class="panel table-panel">
+    {% if users['items'] %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>用户</th><th>联系方式</th><th>默认地址</th><th>注册时间</th><th class="align-right">操作</th></tr></thead>
+        <tbody>
+          {% for user in users['items'] %}
+          <tr>
+            <td><div class="table-user"><span class="avatar avatar-sm">{{ user.name[:1] }}</span><div><strong>{{ user.name }}</strong><small>@{{ user.username }} · {{ user.id }}</small></div></div></td>
+            <td><div class="cell-stack"><span>{{ user.phone }}</span><small>{{ user.email or '未填写邮箱' }}</small></div></td>
+            <td class="cell-address">{{ user.address or '未填写' }}</td>
+            <td class="muted">{{ user.created_at|dt }}</td>
+            <td>
+              <div class="row-actions">
+                <form method="post" action="{{ url_for('admin.user_delete', user_id=user.id) }}" data-confirm="将同时删除该用户的订单记录，且无法恢复，确认删除 {{ user.name }} 吗？">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-ghost btn-xs danger-text" type="submit">删除</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ pagination(users, 'admin.users') }}
+    {% else %}
+      {{ empty_state('没有匹配的用户', '试试更换关键词。') }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

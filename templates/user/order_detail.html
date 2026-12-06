@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, status_badge with context %}
+{% block title %}订单详情 {{ order.order_no }} · 食光里{% endblock %}
+{% block body_class %}order-detail-page{% endblock %}
+{% block content %}
+<section class="page-hero compact">
+  <div class="container">
+    <nav class="breadcrumb"><a href="{{ url_for('user.orders') }}">我的订单</a><span>/</span><span>{{ order.order_no }}</span></nav>
+    <div class="page-hero-row">
+      <div>
+        <span class="section-kicker">ORDER DETAIL</span>
+        <h1>订单详情</h1>
+        <p>{{ order.order_no }} · {{ order.created_at|dt }}</p>
+      </div>
+      {{ status_badge(order.status) }}
+    </div>
+  </div>
+</section>
+
+<section class="container order-detail-layout">
+  <div class="order-detail-main">
+    <div class="detail-card">
+      <div class="detail-card-head">
+        <h2>订单进度</h2>
+        <span class="muted">{{ order.status_note }}</span>
+      </div>
+      {% if order.status == 'cancelled' %}
+        <div class="cancelled-banner">{{ icon('close') }}<div><strong>订单已取消</strong><p>如已付款请联系商家处理；你可以重新下单或删除该记录。</p></div></div>
+      {% else %}
+        {% set stage = {'pending': 1, 'preparing': 2, 'completed': 3}[order.status] %}
+        <div class="timeline">
+          <div class="timeline-step {{ 'done' if stage >= 1 }}"><span class="dot">{{ icon('check') }}</span><strong>提交订单</strong><small>等待商家确认</small></div>
+          <div class="timeline-line {{ 'done' if stage >= 2 }}"></div>
+          <div class="timeline-step {{ 'done' if stage >= 2 }}"><span class="dot">{{ icon('bowl') }}</span><strong>商家接单</strong><small>后厨开始制作</small></div>
+          <div class="timeline-line {{ 'done' if stage >= 3 }}"></div>
+          <div class="timeline-step {{ 'done' if stage >= 3 }}"><span class="dot">{{ icon('check') }}</span><strong>订单完成</strong><small>餐品已送达</small></div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-card-head"><h2>菜品明细</h2><span class="muted">共 {{ order.item_count }} 件</span></div>
+      <div class="detail-items">
+        {% for item in order['items'] %}
+        <div class="detail-item">
+          <span class="detail-emoji">{{ item.emoji }}</span>
+          <div><strong>{{ item.name }}</strong><small>{{ category_map.get(item.category, {}).get('name', '精选') }} · ¥{{ item.price|money }} × {{ item.qty }}</small></div>
+          <span class="detail-item-total">¥{{ item.subtotal|money }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="detail-totals">
+        <div><span>菜品金额</span><strong>¥{{ order.subtotal|money }}</strong></div>
+        {% if order.discount %}<div class="discount"><span>满减优惠</span><strong>−¥{{ order.discount|money }}</strong></div>{% endif %}
+        <div><span>配送费</span><strong>{{ '¥' ~ order.delivery_fee|money if order.delivery_fee else '免配送费' }}</strong></div>
+        <div class="grand-total"><span>实付金额</span><strong class="price"><span>¥</span>{{ order.total|money }}</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="order-detail-side">
+    <div class="detail-card">
+      <div class="detail-card-head"><h2>送达信息</h2></div>
+      <dl class="info-list">
+        <div><dt>下单用户</dt><dd>{{ order.user_name }}（{{ order.username }}）</dd></div>
+        <div><dt>联系电话</dt><dd>{{ order.phone }}</dd></div>
+        <div><dt>配送方式</dt><dd>{{ order.delivery_type|delivery_label }}</dd></div>
+        <div><dt>送达地址</dt><dd>{{ order.address }}</dd></div>
+        <div><dt>口味备注</dt><dd>{{ order.remark or '无' }}</dd></div>
+        <div><dt>下单时间</dt><dd>{{ order.created_at }}</dd></div>
+      </dl>
+    </div>
+    <div class="detail-actions">
+      {% if order.status == 'pending' %}
+      <form method="post" action="{{ url_for('user.order_cancel', order_id=order.id) }}" data-confirm="确认取消这个订单吗？">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline btn-block" type="submit">取消订单</button>
+      </form>
+      {% endif %}
+      <a class="btn btn-ghost btn-block" href="{{ url_for('user.orders') }}">返回订单列表</a>
+      {% if order.status in ['completed', 'cancelled'] %}
+      <form method="post" action="{{ url_for('user.order_delete', order_id=order.id) }}" data-confirm="删除后订单记录将无法恢复，确认删除吗？">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link-btn danger-text" type="submit">删除此订单记录</button>
+      </form>
+      {% else %}
+      <p class="action-hint">订单进行中，完成后可删除记录。</p>
+      {% endif %}
+    </div>
+  </aside>
+</section>
+{% endblock %}

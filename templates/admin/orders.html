@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, status_badge, pagination, empty_state with context %}
+{% block title %}订单管理 · 食光里管理后台{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+{% block content %}
+<section class="admin-head">
+  <div class="container admin-head-inner">
+    <div><span class="section-kicker">ORDER MANAGEMENT</span><h1>订单管理</h1><p>按订单号、顾客或状态查询订单，接单并推进制作进度。</p></div>
+    <div class="admin-head-actions"><span class="count-chip">筛选结果 {{ orders.total }} 单</span></div>
+  </div>
+</section>
+
+<section class="container admin-body">
+  <div class="filter-card">
+    <form method="get" action="{{ url_for('admin.orders') }}" class="order-filter-form">
+      <div class="search-field grow">{{ icon('search') }}<input type="search" name="q" value="{{ filters.keyword }}" placeholder="订单号 / 顾客 / 手机号 / 菜品"></div>
+      <select name="status" class="select">
+        <option value="">全部状态</option>
+        {% for key, label in statuses.items() %}<option value="{{ key }}" {{ 'selected' if filters.status == key }}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-dark btn-sm" type="submit">{{ icon('search') }} 查询</button>
+      {% if filters.keyword or filters.status %}<a class="btn btn-ghost btn-sm" href="{{ url_for('admin.orders') }}">重置</a>{% endif %}
+    </form>
+  </div>
+
+  <div class="panel table-panel">
+    {% if orders['items'] %}
+    <div class="table-wrap">
+      <table class="data-table order-table">
+        <thead><tr><th>订单号 / 时间</th><th>顾客</th><th>菜品明细</th><th>金额</th><th>配送</th><th>状态</th><th class="align-right">操作</th></tr></thead>
+        <tbody>
+          {% for order in orders['items'] %}
+          <tr>
+            <td><div class="cell-stack"><a class="mono table-link" href="{{ url_for('admin.order_detail', order_id=order.id) }}">{{ order.order_no }}</a><small>{{ order.created_at|dt }}</small></div></td>
+            <td><div class="table-user"><span class="avatar avatar-xs">{{ order.user_name[:1] }}</span><div><strong>{{ order.user_name }}</strong><small>{{ order.phone }}</small></div></div></td>
+            <td><div class="cell-stack"><span>{{ order['items'][0].name if order['items'] }}{% if order['items']|length > 1 %} 等 {{ order['items']|length }} 种{% endif %}</span><small>共 {{ order.item_count }} 件{% if order.remark %} · {{ order.remark }}{% endif %}</small></div></td>
+            <td><strong>¥{{ order.total|money }}</strong></td>
+            <td><span class="delivery-chip">{{ order.delivery_type|delivery_label }}</span></td>
+            <td>{{ status_badge(order.status) }}</td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn-ghost btn-xs" href="{{ url_for('admin.order_detail', order_id=order.id) }}">处理</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ pagination(orders, 'admin.orders') }}
+    {% else %}
+      {{ empty_state('没有符合条件的订单', '试试更换关键词或状态，或者重置筛选条件。') }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

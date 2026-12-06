@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "macros.html" import icon, dish_card, empty_state with context %}
+{% block title %}今日菜单 · 食光里{% endblock %}
+{% block body_class %}menu-page{% endblock %}
+{% block content %}
+<section class="menu-hero">
+  <div class="container">
+    <nav class="breadcrumb"><a href="{{ url_for('public.index') }}">首页</a><span>/</span><span>今日菜单</span></nav>
+    <div class="menu-hero-row">
+      <div>
+        <span class="section-kicker">TODAY'S MENU</span>
+        <h1>今日菜单</h1>
+        <p>每一道都按单现做。挑好喜欢的，热气很快就到。</p>
+      </div>
+      <div class="menu-hero-meta">
+        <span class="open-dot"></span>
+        <div><strong>正在营业</strong><small>10:00 — 22:00</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="menu-content">
+  <div class="container">
+    <div class="menu-toolbar">
+      <div class="category-pills">
+        <a class="pill {{ 'active' if not category }}" href="{{ url_for('public.menu', q=keyword, sort=sort) }}">全部</a>
+        {% for cat in categories %}
+          <a class="pill {{ 'active' if category == cat.id }}" href="{{ url_for('public.menu', category=cat.id, q=keyword, sort=sort) }}">{{ cat.name }}</a>
+        {% endfor %}
+      </div>
+      <form class="menu-search" method="get" action="{{ url_for('public.menu') }}">
+        {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+        <div class="search-field">
+          {{ icon('search') }}
+          <input type="search" name="q" value="{{ keyword }}" placeholder="搜索菜品或口味" aria-label="搜索菜品">
+        </div>
+        <select name="sort" class="select select-sm" data-auto-submit aria-label="排序方式">
+          <option value="default" {{ 'selected' if sort == 'default' }}>默认排序</option>
+          <option value="sales" {{ 'selected' if sort == 'sales' }}>销量优先</option>
+          <option value="price_asc" {{ 'selected' if sort == 'price_asc' }}>价格从低到高</option>
+          <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>价格从高到低</option>
+        </select>
+        <button class="btn btn-dark btn-sm" type="submit">搜索</button>
+      </form>
+    </div>
+
+    <div class="result-line">
+      <span>共找到 <strong>{{ dishes|length }}</strong> 道菜品</span>
+      {% if keyword %}<span class="filter-chip">关键词：{{ keyword }} <a href="{{ url_for('public.menu', category=category) }}">×</a></span>{% endif %}
+      {% if category %}<span class="filter-chip">{{ category_map[category].name if category in category_map else category }}</span>{% endif %}
+    </div>
+
+    {% if dishes %}
+      <div class="dish-grid dish-grid-menu">
+        {% for dish in dishes %}
+          {{ dish_card(dish, category_map.get(dish.category)) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ empty_state('没有找到匹配的菜品', '换一个关键词，或者看看其他分类吧。', url_for('public.menu'), '查看全部菜单') }}
+    {% endif %}
+  </div>
+</section>
+
+{% if current_user.role == 'user' and cart_count %}
+<div class="cart-dock">
+  <div class="container cart-dock-inner">
+    <div class="cart-dock-info">
+      <span class="cart-dock-icon">{{ icon('cart') }}</span>
+      <div><strong>购物车里已有 {{ cart_count }} 件</strong><small>选好了就去确认订单吧</small></div>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('user.cart') }}">去结算 {{ icon('arrow') }}</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

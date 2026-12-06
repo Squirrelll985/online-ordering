@@ -1,0 +1,44 @@
+[
+  {
+    "id": "cat_hot",
+    "name": "热菜",
+    "icon": "flame",
+    "color": "#C4552D",
+    "sort": 1
+  },
+  {
+    "id": "cat_staple",
+    "name": "主食",
+    "icon": "bowl",
+    "color": "#C58B2A",
+    "sort": 2
+  },
+  {
+    "id": "cat_cold",
+    "name": "凉菜",
+    "icon": "leaf",
+    "color": "#62805A",
+    "sort": 3
+  },
+  {
+    "id": "cat_soup",
+    "name": "汤品",
+    "icon": "soup",
+    "color": "#8B6248",
+    "sort": 4
+  },
+  {
+    "id": "cat_drink",
+    "name": "饮品",
+    "icon": "cup",
+    "color": "#3F7F80",
+    "sort": 5
+  },
+  {
+    "id": "cat_dessert",
+    "name": "甜点",
+    "icon": "cake",
+    "color": "#A8576A",
+    "sort": 6
+  }
+]

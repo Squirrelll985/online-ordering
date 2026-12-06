@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="食光里网上订餐管理系统，校园里的热气腾腾。">
+  <title>{% block title %}食光里 · 网上订餐{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %} {{ 'is-admin' if current_user.role == 'admin' else '' }}">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('public.index') }}" aria-label="食光里首页">
+        <span class="brand-mark">{{ icon('bowl') }}</span>
+        <span class="brand-text">食光里<small>SHIGUANGLI</small></span>
+      </a>
+
+      <button class="nav-toggle" type="button" data-nav-toggle aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="main-nav" data-main-nav>
+        {% if current_user.role == 'admin' %}
+          <a class="nav-link {{ 'active' if active_page == 'admin_orders' }}" href="{{ url_for('admin.orders') }}">{{ icon('orders') }}订单管理</a>
+          <a class="nav-link {{ 'active' if active_page == 'admin_dishes' }}" href="{{ url_for('admin.dishes') }}">{{ icon('dish') }}菜品管理</a>
+          <a class="nav-link {{ 'active' if active_page == 'admin_users' }}" href="{{ url_for('admin.users') }}">{{ icon('users') }}用户管理</a>
+          <a class="nav-link {{ 'active' if active_page == 'admin_admins' }}" href="{{ url_for('admin.admins') }}">{{ icon('user') }}管理员</a>
+          <a class="nav-link nav-link-muted" href="{{ url_for('public.menu') }}">{{ icon('eye') }}前台菜单</a>
+        {% elif current_user.role == 'user' %}
+          <a class="nav-link {{ 'active' if active_page == 'home' }}" href="{{ url_for('public.index') }}">首页</a>
+          <a class="nav-link {{ 'active' if active_page == 'menu' }}" href="{{ url_for('public.menu') }}">今日菜单</a>
+          <a class="nav-link {{ 'active' if active_page == 'orders' }}" href="{{ url_for('user.orders') }}">我的订单</a>
+          <a class="nav-link cart-link {{ 'active' if active_page == 'cart' }}" href="{{ url_for('user.cart') }}">
+            {{ icon('cart') }}购物车
+            {% if cart_count %}<span class="cart-count">{{ cart_count }}</span>{% endif %}
+          </a>
+        {% else %}
+          <a class="nav-link {{ 'active' if active_page == 'home' }}" href="{{ url_for('public.index') }}">首页</a>
+          <a class="nav-link {{ 'active' if active_page == 'menu' }}" href="{{ url_for('public.menu') }}">今日菜单</a>
+          <a class="nav-link" href="{{ url_for('public.index') }}#how-it-works">点餐指南</a>
+        {% endif %}
+      </nav>
+
+      <div class="header-actions">
+        {% if current_user.role %}
+          {% if current_user.role == 'user' %}
+            <a class="user-chip" href="{{ url_for('user.profile') }}" title="个人中心">
+              <span class="avatar avatar-sm">{{ current_user.name[:1] }}</span>
+              <span class="user-chip-name">{{ current_user.name }}</span>
+            </a>
+          {% else %}
+            <span class="user-chip">
+              <span class="avatar avatar-sm avatar-admin">{{ current_user.name[:1] }}</span>
+              <span class="user-chip-name">{{ current_user.name }}</span>
+            </span>
+          {% endif %}
+          <form method="post" action="{{ url_for('auth.logout') }}" class="logout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="icon-btn" type="submit" title="退出登录" aria-label="退出登录">{{ icon('logout') }}</button>
+          </form>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">登录</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">注册</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack container" role="status" aria-live="polite">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}" data-flash>
+            <span class="flash-icon">
+              {% if category == 'success' %}{{ icon('check') }}{% elif category == 'error' %}{{ icon('close') }}{% else %}{{ icon('spark') }}{% endif %}
+            </span>
+            <span class="flash-text">{{ message }}</span>
+            <button type="button" class="flash-close" data-flash-close aria-label="关闭提示">{{ icon('close') }}</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="{% block main_class %}page-main{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark small">{{ icon('bowl') }}</span>
+        <div>
+          <strong>食光里</strong>
+          <p>把热气腾腾的日常，送到你手边。</p>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>《Web系统开发综合实训》课程项目</span>
+        <span>Python Flask · JSON 文件持久化</span>
+        <span>© {{ current_year }} 食光里</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

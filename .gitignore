@@ -1,0 +1,10 @@
+data/
+instance/
+config.json
+.env
+.env.*
+*.db*
+*.sqlite*
+__pycache__/
+.pytest_cache/
+*.log
