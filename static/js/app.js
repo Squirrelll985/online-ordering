@@ -101,9 +101,12 @@
   if (checkoutForm) {
     const subtotal = parseFloat(checkoutForm.getAttribute("data-subtotal")) || 0;
     const discount = parseFloat(checkoutForm.getAttribute("data-discount")) || 0;
-    const feeLabel = checkoutForm.querySelector("[data-summary-fee]");
-    const totalLabel = checkoutForm.querySelector("[data-summary-total]");
+    const summary = checkoutForm.closest(".checkout-layout");
+    const feeLabel = summary?.querySelector("[data-summary-fee]");
+    const totalLabel = summary?.querySelector("[data-summary-total]");
+    const fulfilmentLabel = summary?.querySelector("[data-summary-fulfilment]");
     const address = checkoutForm.querySelector("#address");
+    let deliveryAddress = address?.value ?? "";
     const radios = checkoutForm.querySelectorAll("[data-delivery-radio]");
     const update = function () {
       const checked = checkoutForm.querySelector("[data-delivery-radio]:checked");
@@ -111,17 +114,18 @@
       const fee = parseFloat(checked ? checked.getAttribute("data-fee") : "0") || 0;
       if (feeLabel) feeLabel.textContent = fee ? "¥" + fee.toFixed(2) : "免配送费";
       if (totalLabel) totalLabel.textContent = Math.max(0, subtotal - discount + fee).toFixed(2);
-      if (address) {
-        address.disabled = !!isPickup;
-        if (isPickup) {
-          if (!address.dataset.oldValue) address.dataset.oldValue = address.value;
-          address.value = "到店自取（食光里食堂店）";
-        } else if (address.dataset.oldValue !== undefined) {
-          address.value = address.dataset.oldValue;
-        }
+      if (fulfilmentLabel) fulfilmentLabel.textContent = isPickup ? "接单后可查看取餐进度" : "预计 30 分钟内送达";
+      if (address && isPickup && !address.disabled) {
+        deliveryAddress = address.value;
+        address.value = "到店自取（食光里食堂店）";
+        address.disabled = true;
+      } else if (address && !isPickup && address.disabled) {
+        address.value = deliveryAddress;
+        address.disabled = false;
       }
     };
     radios.forEach(function (radio) { radio.addEventListener("change", update); });
+    update();
   }
 
   // 菜品编辑实时预览

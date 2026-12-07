@@ -106,8 +106,29 @@
 
 {% macro dish_card(dish, category) -%}
 <article class="dish-card">
-  <div class="dish-visual" style="--cat-color: {{ category.color if category else '#C4552D' }}; --cat-soft: {{ category.color if category else '#C4552D' }}1f;">
-    <span class="dish-emoji">{{ dish.emoji }}</span>
+  {% set preview_images = {
+    '招牌红烧肉': 'braised-pork.webp',
+    '宫保鸡丁': 'kung-pao.webp',
+    '麻婆豆腐': 'mapo-tofu.webp',
+    '番茄炒蛋': 'tomato-egg.webp',
+    '扬州炒饭': 'yangzhou-rice.webp',
+    '红烧牛肉面': 'beef-noodles.webp',
+    '清蒸鲈鱼': 'steamed-fish.webp',
+    '菌菇鸡汤': 'chicken-soup.webp',
+    '凉拌木耳': 'wood-ear.webp',
+    '川味口水鸡': 'chili-chicken.webp',
+    '桂花酒酿圆子': 'osmanthus.webp',
+    '杨枝甘露': 'mango-sago.webp',
+    '柠檬气泡水': 'lemon-soda.webp',
+    '提拉米苏': 'tiramisu.webp'
+  } %}
+  {% set photo = preview_images.get(dish.name) %}
+  <div class="dish-visual {{ 'dish-visual-photo' if photo else 'dish-visual-text' }}">
+    {% if photo %}
+      <img src="{{ url_for('static', filename='img/menu/' ~ photo) }}" alt="{{ dish.name }}示例照片" loading="lazy" width="640" height="480">
+    {% else %}
+      <span class="dish-category-mark" aria-hidden="true">{{ icon('dish') }}</span>
+    {% endif %}
     {% if dish.badge %}<span class="dish-badge">{{ dish.badge }}</span>{% endif %}
     <span class="dish-cat">{{ category.name if category else '精选' }}</span>
   </div>

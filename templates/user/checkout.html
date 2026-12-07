@@ -7,7 +7,7 @@
   <div class="container">
     <nav class="breadcrumb"><a href="{{ url_for('user.cart') }}">购物车</a><span>/</span><span>确认订单</span></nav>
     <div class="page-hero-row">
-      <div><span class="section-kicker">CHECKOUT</span><h1>确认订单</h1><p>最后一步，确认送达信息就可以开饭了。</p></div>
+      <div><h1>确认订单</h1><p>请核对菜品、联系方式和取餐方式。</p></div>
       <span class="step-indicator"><i class="done">1</i><b></b><i class="done">2</i><b></b><i class="current">3</i></span>
     </div>
   </div>
@@ -78,7 +78,7 @@
       <div class="summary-line discount"><span>满 88 减 8</span><strong>−¥{{ totals.discount|money }}</strong></div>
     {% endif %}
     <div class="summary-total"><span>应付合计</span><div class="price"><span>¥</span><b data-summary-total>{{ totals.total|money }}</b></div></div>
-    <p class="summary-safe">{{ icon('clock') }} 预计 30 分钟内送达</p>
+    <p class="summary-safe">{{ icon('clock') }} <span data-summary-fulfilment>{{ '接单后可查看取餐进度' if delivery_type == 'pickup' else '预计 30 分钟内送达' }}</span></p>
   </aside>
 </section>
 {% endblock %}

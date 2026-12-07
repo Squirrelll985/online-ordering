@@ -8,13 +8,12 @@
     <nav class="breadcrumb"><a href="{{ url_for('public.index') }}">首页</a><span>/</span><span>今日菜单</span></nav>
     <div class="menu-hero-row">
       <div>
-        <span class="section-kicker">TODAY'S MENU</span>
         <h1>今日菜单</h1>
-        <p>每一道都按单现做。挑好喜欢的，热气很快就到。</p>
+        <p>按分类、关键词或价格挑选菜品。</p>
       </div>
       <div class="menu-hero-meta">
-        <span class="open-dot"></span>
-        <div><strong>正在营业</strong><small>10:00 — 22:00</small></div>
+        {{ icon('menu') }}
+        <div><strong>{{ dishes|length }} 道菜品</strong><small>{{ '当前筛选' if keyword or category else '当前菜单' }}</small></div>
       </div>
     </div>
   </div>
